@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FORT App — Event Admin Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, serif;
+      background: #F5F0E8;
+      color: #2C2416;
+      min-height: 100vh;
+      padding: 32px 16px;
+    }
+    .container { max-width: 700px; margin: 0 auto; }
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    header h1 { font-size: 28px; color: #3D6B4F; margin-bottom: 6px; }
+  
+    header p { color: #6B5D4F; font-size: 15px; }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    .header-content {
+      flex: 1;
+      text-align: center;
+    }
+
+    .logout-btn {
+      background: transparent;
+      color: #3D6B4F;
+      border: 2px solid #3D6B4F;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 14px;
+      font-family: Georgia, serif;
+      font-weight: bold;
+    }
+
+    .logout-btn:hover {
+      background: #3D6B4F;
+      color: white;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 3px 12px rgba(44,36,22,0.1);
+      margin-bottom: 32px;
+    }
+    .card h2 { font-size: 18px; color: #3D6B4F; margin-bottom: 20px; border-bottom: 2px solid #F2D4A8; padding-bottom: 10px; }
+
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-size: 13px; font-weight: bold; color: #6B5D4F; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%; padding: 10px 14px;
+      border: 1.5px solid #D4C8B0; border-radius: 10px;
+      font-family: Georgia, serif; font-size: 15px; color: #2C2416;
+      background: #FDFAF5;
+      outline: none; transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus { border-color: #3D6B4F; }
+    textarea { min-height: 90px; resize: vertical; }
+
+    .form-row { display: flex; gap: 16px; }
+    .form-row .form-group { flex: 1; }
+
+    button {
+      background: #3D6B4F; color: #fff;
+      border: none; border-radius: 999px;
+      padding: 13px 32px; font-size: 15px;
+      font-family: Georgia, serif; font-weight: bold;
+      cursor: pointer; transition: background 0.2s;
+    }
+    button:hover { background: #2D5040; }
+    button:disabled { background: #8BB89A; cursor: not-allowed; }
+
+    .delete-btn {
+      background: transparent; color: #B85C38;
+      border: 1.5px solid #B85C38; padding: 6px 14px;
+      font-size: 13px; border-radius: 999px;
+    }
+    .delete-btn:hover { background: #FDF0EB; }
+
+    #status {
+      padding: 12px 18px; border-radius: 10px;
+      font-size: 14px; margin-bottom: 20px;
+      display: none;
+    }
+    #status.success { background: #EBF4EE; color: #3D6B4F; border: 1px solid #8BB89A; display: block; }
+    #status.error   { background: #FDF0EB; color: #B85C38; border: 1px solid #E07050; display: block; }
+
+    .events-list { display: flex; flex-direction: column; gap: 12px; }
+    .event-item {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 12px;
+      background: #FDF8F0; border-radius: 12px;
+      padding: 14px; border-left: 3px solid #3D6B4F;
+    }
+    .event-item-info h3 { font-size: 15px; color: #2C2416; margin-bottom: 4px; }
+    .event-item-info p  { font-size: 13px; color: #6B5D4F; }
+    .event-item-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .empty { text-align: center; color: #9E8E7E; font-style: italic; padding: 24px 0; }
+    .loading { text-align: center; color: #9E8E7E; padding: 24px 0; }
+  </style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div class="container">
+  <div id="loginCard" class="card">
+    <h2>🔐 Admin Login</h2>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="admin@email.com">
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Password">
+    </div>
+
+    <button onclick="login()">Login</button>
+
+    <div id="loginStatus"></div>
+  </div>
+</div>
+
+
+<!-- Actual Admin Portal -->
+<div class="container" id="adminContainer" style="display:none;">
+  <div class="header-row">
+
+    <div style="width:100px;"></div>
+
+    <header class="header-content">
+      <h1>🏕️ FORT App — Event Portal</h1>
+      <p>Ryan Bartel Foundation · Admin use only</p>
+    </header>
+
+    <button class="logout-btn" onclick="logout()">
+      Logout
+    </button>
+
+  </div>
+
+  <!-- Add Event Form -->
+  <div class="card">
+    <h2>➕ Add New Event</h2>
+    <div id="status"></div>
+
+    <div class="form-group">
+      <label>Event Title *</label>
+      <input type="text" id="title" placeholder="e.g. The FORT at Fusion Academy" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date *</label>
+        <input type="date" id="date" />
+      </div>
+      <div class="form-group">
+        <label>Start Time</label>
+        <input type="time" id="time" />
+      </div>
+      <div class="form-group">
+        <label>End Time</label>
+        <input type="time" id="endTime" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Location</label>
+      <input type="text" id="location" placeholder="e.g. Fusion Academy Loudoun, 19300 Promenade Dr, Leesburg VA" />
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="description" placeholder="Brief description of the event..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Registration URL</label>
+      <input type="url" id="registerUrl" placeholder="https://www.ryanbartelfoundation.org/fort" />
+    </div>
+
+    <button id="submitBtn" onclick="addEvent()">Publish Event</button>
+  </div>
+
+  <!-- Existing Events -->
+  <div class="card">
+    <h2>📋 Published Events</h2>
+    <div id="eventsList"><p class="loading">Loading events...</p></div>
+  </div>
+
+</div>
+
+<!-- Supabase -->
+<script type="module">
+  import { createClient } 
+  from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+  const SUPABASE_URL = "https://spdbjegtljqlmbbbwqxi.supabase.co";
+
+  const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwZGJqZWd0bGpxbG1iYmJ3cXhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM0NjExNzksImV4cCI6MjA5OTAzNzE3OX0.fSmj5dMrUyRI5btpdR1lYeslgK5qrPR1K2YfB-DZ2-k";
+
+  const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  console.log("Supabase initialized:", supabase);
+  window.login = async () => {
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    const status = document.getElementById("loginStatus");
+
+    if (error) {
+      status.textContent = "❌ " + error.message;
+      status.style.color = "#B85C38";
+      return;
+    }
+
+    status.textContent = "✓ Login successful";
+    status.style.color = "#3D6B4F";
+
+    showAdmin();
+  };
+
+  window.logout = async () => {
+    await supabase.auth.signOut();
+
+    document.getElementById("adminContainer").style.display = "none";
+    document.querySelector(".container").style.display = "block";
+
+    document.getElementById("loginEmail").value = "";
+    document.getElementById("loginPassword").value = "";
+
+    location.reload();
+  };
+
+  async function checkAuth() {
+    const { data } = await supabase.auth.getSession();
+
+    if (data.session) {
+      showAdmin();
+    }
+  }
+
+
+  function showAdmin() {
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("adminContainer").style.display = "block";
+    loadEvents();
+  }
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  const showStatus = (msg, type) => {
+    const el = document.getElementById('status');
+    el.textContent = msg;
+    el.className = type;
+    setTimeout(() => { el.style.display = 'none'; el.className = ''; }, 4000);
+  };
+
+  const formatTime = (t) => {
+    if (!t) return '';
+    const [h, m] = t.split(':').map(Number);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    return `${h % 12 || 12}:${String(m).padStart(2,'0')} ${ampm}`;
+  };
+
+  window.addEvent = async () => {
+    const title = document.getElementById('title').value.trim();
+    const date  = document.getElementById('date').value;
+    if (!title || !date) { showStatus('⚠️ Title and date are required.', 'error'); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Publishing...';
+
+    try {
+      const { data, error } = await supabase
+      .from("events")
+      .insert([
+        {
+          title,
+          date,
+          start_time: document.getElementById("time").value || null,
+          end_time: document.getElementById("endTime").value || null,
+          location: document.getElementById("location").value.trim() || null,
+          description: document.getElementById("description").value.trim() || null,
+          register_url: document.getElementById("registerUrl").value.trim() || null
+        }
+      ]);
+      console.log("Inserted:", data);
+      console.log("Error:", error);
+
+    if (error) throw error;
+      showStatus('✓ Event published successfully!', 'success');
+      ['title','date','time','endTime','location','description','registerUrl'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      loadEvents();
+    } catch (e) {
+      showStatus('❌ Error publishing event: ' + e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Publish Event';
+    }
+  };
+
+  window.deleteEvent = async (id) => {
+    if (!confirm('Delete this event? This cannot be undone.')) return;
+
+    try {
+      const { error } = await supabase
+        .from('events')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+
+      loadEvents();
+
+    } catch (e) {
+      alert('Error deleting event: ' + e.message);
+    }
+  };
+
+  const loadEvents = async () => {
+    const list = document.getElementById('eventsList');
+    list.innerHTML = '<p class="loading">Loading...</p>';
+
+    try {
+      const { data, error } = await supabase
+        .from('events')
+        .select('*')
+        .order('date', { ascending: true });
+      console.log("Events:", data);
+      console.log("Load error:", error);
+
+      if (error) throw error;
+
+      if (!data || data.length === 0) {
+        list.innerHTML = '<p class="empty">No events published yet.</p>';
+        return;
+      }
+
+      list.innerHTML = '<div class="events-list">' +
+        data.map(e => {
+          const dateObj = new Date(e.date + 'T00:00:00');
+          const dateLabel =
+            `${MONTHS[dateObj.getMonth()]} ${dateObj.getDate()}, ${dateObj.getFullYear()}`;
+
+          const timeLabel = e.start_time
+            ? ` · ${formatTime(e.start_time)}${e.end_time ? ' – ' + formatTime(e.end_time) : ''}`
+            : '';
+
+          return `
+            <div class="event-item">
+              <div class="event-item-info">
+                <h3>${e.title}</h3>
+                <p>${dateLabel}${timeLabel}</p>
+                ${e.location ? `<p>📍 ${e.location}</p>` : ''}
+              </div>
+
+              <div class="event-item-actions">
+                <button 
+                  class="delete-btn" 
+                  onclick="deleteEvent(${e.id})">
+                  🗑 Delete
+                </button>
+              </div>
+            </div>`;
+        }).join('') +
+      '</div>';
+
+    } catch (e) {
+      list.innerHTML =
+        `<p class="empty">Error loading events: ${e.message}</p>`;
+    }
+  };
+
+  checkAuth();
+</script>
+</body>
+</html>
