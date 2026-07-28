@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "TAPProject",
-    "slug": "TAPProject",
+    "name": "Fort",
+    "slug": "fort",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -16,9 +16,10 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "org.ryanbartelfoundation.fort",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#F5F0E8"
       },
       "edgeToEdgeEnabled": true
     },
