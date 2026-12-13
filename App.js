@@ -10,6 +10,7 @@ import Reflect from './screens/Reflect';
 import Recharge from './screens/Recharge';
 import Resources from './screens/Resources';
 import Events from './screens/Events';
+import { Platform } from 'react-native';
 
 import { colors } from './theme';
 
@@ -32,6 +33,8 @@ const screenOptions = {
   },
   headerBackTitleVisible: false,
   cardStyle: { backgroundColor: colors.background },
+  cardStyle: { flex: 1, backgroundColor: colors.background },   // add flex: 1
+  gestureEnabled: Platform.OS !== 'web',                         // new line
 };
 
 export default function App() {
