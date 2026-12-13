@@ -1,17 +1,11 @@
 {
   "expo": {
     "name": "Fort",
-    "slug": "fort",
+    "slug": "virtual_fort",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "ios": {
       "supportsTablet": true
     },
@@ -20,16 +14,19 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#F5F0E8"
-      },
-      "edgeToEdgeEnabled": true
+      }
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "extra": {
       "eas": {
-        "projectId": "9f743097-3215-4562-a3d2-3d74d6d62af1"
+        "projectId": "b5684f38-6bf9-4455-be33-3e105c8c750b"
       }
-    }
+    },
+    "owner": "asanku",
+    "plugins": [
+      "expo-status-bar"
+    ]
   }
 }
