@@ -10,13 +10,13 @@ import Reflect from './screens/Reflect';
 import Recharge from './screens/Recharge';
 import Resources from './screens/Resources';
 import Events from './screens/Events';
-import { Platform } from 'react-native';
+import { Platform, TouchableOpacity, Text } from 'react-native';
 
 import { colors } from './theme';
 
 const Stack = createStackNavigator();
 
-const screenOptions = {
+const screenOptions = ({ navigation }) => ({
   headerStyle: {
     backgroundColor: colors.background,
     shadowColor: 'transparent',
@@ -31,11 +31,19 @@ const screenOptions = {
     fontSize: 18,
     color: colors.text,
   },
-  headerBackTitleVisible: false,
-  cardStyle: { backgroundColor: colors.background },
-  cardStyle: { flex: 1, backgroundColor: colors.background },   // add flex: 1
-  gestureEnabled: Platform.OS !== 'web',                         // new line
-};
+  cardStyle: { flex: 1, backgroundColor: colors.background },
+  gestureEnabled: Platform.OS !== 'web',
+  headerLeft: () =>
+    navigation.canGoBack() ? (
+      <TouchableOpacity
+        onPress={() => navigation.goBack()}
+        style={{ paddingHorizontal: 16, paddingVertical: 8 }}
+        accessibilityLabel="Go back"
+      >
+        <Text style={{ fontSize: 28, color: colors.primary, lineHeight: 28 }}>‹</Text>
+      </TouchableOpacity>
+    ) : null,
+});
 
 export default function App() {
   return (
